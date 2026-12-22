@@ -1,11 +1,7 @@
-"""Content-analysis compatibility shim.
+"""Content-analysis compatibility shim for local, consent-based media workflows.
 
-This fork intentionally does not classify or block media based on nudity.
-Keep the public functions used by the UI and processing pipeline so that
-preview and job workflows remain compatible without downloading NSFW models.
-
-Use only with media depicting adults who have explicitly consented to the
-creation and processing of the resulting synthetic media.
+This fork does not classify media for nudity. The public functions remain
+available so existing preview and video-processing call sites stay compatible.
 """
 
 from functools import lru_cache
@@ -16,44 +12,44 @@ STREAM_COUNTER = 0
 
 
 def pre_check() -> bool:
-    """No content-analysis model is required in this local-processing fork."""
-    return True
+	"""No content-analysis models are required."""
+	return True
 
 
-def analyse_stream(vision_frame: VisionFrame, video_fps: Fps) -> bool:
-    """Return False: content classification is disabled."""
-    return False
+def analyse_stream(vision_frame : VisionFrame, video_fps : Fps) -> bool:
+	"""Skip stream classification."""
+	return False
 
 
-def analyse_frame(vision_frame: VisionFrame) -> bool:
-    """Return False: content classification is disabled."""
-    return False
-
-
-@lru_cache()
-def analyse_image(image_path: str) -> bool:
-    """Compatibility API; images are not classified or blocked."""
-    return False
+def analyse_frame(vision_frame : VisionFrame) -> bool:
+	"""Skip frame classification."""
+	return False
 
 
 @lru_cache()
-def analyse_video(video_path: str, trim_frame_start: int, trim_frame_end: int) -> bool:
-    """Compatibility API; video frames are not classified or blocked."""
-    return False
+def analyse_image(image_path : str) -> bool:
+	"""Skip image classification without reading or downloading models."""
+	return False
 
 
-def detect_nsfw(vision_frame: VisionFrame) -> bool:
-    """Content detection is intentionally disabled in this fork."""
-    return False
+@lru_cache()
+def analyse_video(video_path : str, trim_frame_start : int, trim_frame_end : int) -> bool:
+	"""Skip video classification without scanning frames or downloading models."""
+	return False
 
 
-def detect_with_nsfw_1(vision_frame: VisionFrame) -> bool:
-    return False
+def detect_nsfw(vision_frame : VisionFrame) -> bool:
+	"""Compatibility function; classification is disabled."""
+	return False
 
 
-def detect_with_nsfw_2(vision_frame: VisionFrame) -> bool:
-    return False
+def detect_with_nsfw_1(vision_frame : VisionFrame) -> bool:
+	return False
 
 
-def detect_with_nsfw_3(vision_frame: VisionFrame) -> bool:
-    return False
+def detect_with_nsfw_2(vision_frame : VisionFrame) -> bool:
+	return False
+
+
+def detect_with_nsfw_3(vision_frame : VisionFrame) -> bool:
+	return False
